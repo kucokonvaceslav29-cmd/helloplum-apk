@@ -1,0 +1,58 @@
+package ua.helloplum;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.util.HashSet;
+import java.util.Set;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Налаштування сповіщень. Живуть тут, а не в WebView, бо потрібні й коли застосунок закрито. */
+final class Prefs {
+    private final SharedPreferences store;
+    Prefs(Context c) { store = c.getSharedPreferences("plum", Context.MODE_PRIVATE); }
+
+    boolean enabled() { return store.getBoolean("enabled", false); }
+    boolean senderOnly() { return store.getBoolean("senderOnly", false); }
+    boolean latin() { return store.getBoolean("latin", false); }
+    boolean asSms() { return store.getBoolean("asSms", false); }
+    boolean screenOff() { return store.getBoolean("screenOff", false); }
+    boolean skipSilent() { return store.getBoolean("skipSilent", true); }
+    boolean quiet() { return store.getBoolean("quiet", false); }
+    int quietFrom() { return store.getInt("quietFrom", 22 * 60); }
+    int quietTo() { return store.getInt("quietTo", 7 * 60); }
+    int pages() { return store.getInt("pages", 2); }
+    Set<String> off() { return store.getStringSet("off", Set.of()); }
+
+    boolean paused() { return store.getBoolean("paused", false); }
+    void paused(boolean on) { store.edit().putBoolean("paused", on).apply(); }
+    String address() { return store.getString("address", null); }
+    int addressType() { return store.getInt("addressType", -1); }
+    void device(String address, int type) { store.edit().putString("address", address).putInt("addressType", type).apply(); }
+
+    static boolean inQuiet(int now, int from, int to) {
+        return from <= to ? now >= from && now < to : now >= from || now < to;
+    }
+
+    String json() {
+        try {
+            return new JSONObject().put("enabled", enabled()).put("senderOnly", senderOnly()).put("latin", latin()).put("asSms", asSms())
+                .put("screenOff", screenOff()).put("skipSilent", skipSilent()).put("quiet", quiet())
+                .put("quietFrom", quietFrom()).put("quietTo", quietTo()).put("pages", pages()).put("off", new JSONArray(off())).toString();
+        } catch (JSONException e) { throw new IllegalStateException(e); }
+    }
+
+    void save(String json) throws JSONException {
+        JSONObject o = new JSONObject(json);
+        SharedPreferences.Editor e = store.edit();
+        for (String k : new String[] {"enabled", "senderOnly", "latin", "asSms", "screenOff", "skipSilent", "quiet"}) e.putBoolean(k, o.getBoolean(k));
+        e.putInt("quietFrom", Math.floorMod(o.getInt("quietFrom"), 1440));
+        e.putInt("quietTo", Math.floorMod(o.getInt("quietTo"), 1440));
+        e.putInt("pages", Math.max(1, Math.min(4, o.getInt("pages"))));
+        JSONArray a = o.getJSONArray("off");
+        Set<String> off = new HashSet<>();
+        for (int i = 0; i < a.length(); i++) if (Messengers.ALL.containsKey(a.getString(i))) off.add(a.getString(i));
+        e.putStringSet("off", off).apply();
+    }
+}

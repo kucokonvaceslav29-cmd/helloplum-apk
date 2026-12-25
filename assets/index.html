@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hello Plum</title>
+<style>
+:root{color-scheme:light dark;--h:340;--bg:light-dark(#fff,oklch(.16 .025 var(--h)));--ink:light-dark(oklch(.23 .045 var(--h)),oklch(.95 .015 var(--h)));--soft:light-dark(oklch(.5 .045 var(--h)),oklch(.76 .035 var(--h)));--line:light-dark(oklch(.9 .018 var(--h)),oklch(.32 .05 var(--h)));--fill:light-dark(oklch(.965 .01 var(--h)),oklch(.22 .035 var(--h)));--plum:oklch(.34 .115 var(--h));--pale:oklch(.9 .045 var(--h));--act:light-dark(oklch(.46 .155 var(--h)),oklch(.77 .13 var(--h)));--on:light-dark(#fff,oklch(.2 .06 var(--h)))}
+:root.black{--bg:light-dark(#fff,#000)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--plum);color:#fff}
+header .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:center;padding-block:36px}
+h1{font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.05;margin:0 0 8px;font-weight:650}
+header p{overflow-wrap:anywhere;margin:0 0 20px;color:var(--pale);max-width:46ch}
+.watch{width:clamp(112px,22vw,190px);aspect-ratio:.82;border-radius:26%/22%;background:linear-gradient(145deg,#d9d3d6,#8f868b);padding:5px;position:relative}
+.watch:after{content:"";position:absolute;right:-6px;top:30%;width:7px;height:17%;border-radius:0 4px 4px 0;background:#a79da3}
+.face{height:100%;border-radius:24%/20%;background:#0b0509;border:5px solid #000;display:grid;place-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.face b{font-size:clamp(28px,6vw,52px);line-height:1;font-weight:600}
+.face span{font-size:0.875rem;color:var(--pale);margin-top:8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--act);color:var(--on);border-color:transparent}
+header button{background:#fff;color:var(--plum);border-color:transparent}
+header button.ghost{background:transparent;color:#fff;border-color:var(--pale)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#status{padding-block:14px;border-bottom:1px solid var(--line);min-height:54px}
+#status.err{color:light-dark(#a3152b,#ff9aa8)}
+main{padding-block:12px 56px}
+section{padding-block:28px;border-bottom:1px solid var(--line)}
+section:last-child{border:0}
+h2{font-size:1.375rem;margin:0 0 14px;line-height:1.2}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.num{font-size:2.75rem;font-weight:650;line-height:1.05;font-variant-numeric:tabular-nums}
+.soft{color:var(--soft);margin:4px 0 14px}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bars div{display:grid;grid-template-columns:3.2em 1fr 4.2em;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.bars i{height:14px;border-radius:4px;background:var(--act);min-width:2px}
+.bars span:last-child{text-align:right}
+svg{display:block;width:100%;height:180px}
+label.sw{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:56px;cursor:pointer}
+label.sw small{display:block;color:var(--soft);font-size:0.875rem}
+input[type=checkbox]{appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:15px;background:var(--line);position:relative;cursor:pointer}
+input[type=checkbox]:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;box-shadow:0 1px 3px #0005}
+input[type=checkbox]:checked{background:var(--act)}input[type=checkbox]:checked:before{left:25px}
+input[type=text],input[type=number]{font:inherit;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--fill);color:var(--ink)}
+.faces{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px}
+.faces li{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}
+.faces li>div{display:grid;gap:10px}
+.pic{width:112px;aspect-ratio:320/376;border-radius:22%/19%;background:#0b0509;color:#c0a5b7;overflow:hidden;display:grid;place-content:center;text-align:center;font-size:0.8125rem;border:0;padding:0;min-height:0}
+.pic img{width:100%;height:100%;display:block;object-fit:cover}
+.faces li.on{background:var(--fill);border:2px solid var(--act);padding:13px}
+.faces b{color:var(--act)}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.fields label{font-size:0.875rem;color:var(--soft)}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--soft);padding:8px 4px;min-height:52px;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--act);border-color:var(--act)}
+#tabLook section,#tabPush section{max-width:680px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pick button{flex:1 1 auto}
+.pick button[aria-pressed=true]{background:var(--act);color:var(--on);border-color:transparent}
+.dots{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.dots button{width:44px;padding:0;border-radius:50%;border:3px solid var(--bg);background:oklch(.6 .16 var(--c));outline:2px solid transparent}
+.dots button[aria-pressed=true]{outline-color:var(--ink)}
+input[type=range]{width:100%;height:32px;margin:0;appearance:none;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg in oklch longer hue,oklch(.65 .15 0),oklch(.65 .15 360))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-7px;border-radius:50%;background:oklch(.6 .16 var(--h));border:3px solid #fff;box-shadow:0 1px 4px #0006}
+.order{list-style:none;margin:0;padding:0}
+.order li{display:flex;gap:8px;align-items:center;min-height:56px}
+.order label{flex:1;display:flex;gap:14px;align-items:center;min-height:44px}
+.order button{width:44px;padding:0}
+.note{background:var(--fill);border-radius:14px;padding:16px;margin-bottom:16px}.note p{margin:0 0 12px}
+input[type=time]{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--fill);color:var(--ink)}
+dialog{border:0;border-radius:16px;padding:24px;max-width:440px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#170a14aa}
+pre{max-height:240px;overflow:auto;background:var(--fill);padding:12px;border-radius:10px;font-size:0.8125rem}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}.cols>*+*{margin-top:32px}}
+@media(max-width:460px){.faces li{grid-template-columns:88px minmax(0,1fr)}.pic{width:88px}header .wrap{gap:18px}.fields{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="watch" aria-hidden="true"><div class="face"><b id="clock">--:--</b><span id="faceBat">не підключено</span></div></div>
+  <div><h1>Hello Plum</h1><p id="info">Керування годинником C_Hello plum через Bluetooth. Дані лишаються на цьому пристрої.</p>
+  <div class="row"><button id="connect">Підключити</button><button id="demo" class="ghost">Демо без годинника</button></div></div>
+</div></header>
+<nav><div class="wrap" role="tablist">
+  <button role="tab" data-tab="tabWatch" aria-selected="true">Годинник</button><button role="tab" data-tab="tabPush" aria-selected="false">Сповіщення</button><button role="tab" data-tab="tabLook" aria-selected="false">Вигляд</button>
+</div></nav>
+<div class="wrap">
+<div id="status" role="status">Від'єднайте годинник від DeeFit Pro на телефоні та натисніть «Підключити».</div>
+<div id="tabWatch"><main id="panel" hidden>
+  <section class="cols" data-card="data">
+    <div><h2>Кроки сьогодні</h2><div class="num" id="steps">—</div><p class="soft" id="stepsInfo"></p><div class="bars" id="week"></div></div>
+    <div><h2>Пульс за сьогодні</h2><div class="num" id="hrNow">—</div><p class="soft" id="hrInfo"></p><svg id="chart" role="img" aria-label="Графік пульсу за сьогодні"></svg></div>
+  </section>
+  <section class="cols" data-card="measure">
+    <div><h2>Виміряти зараз</h2><p class="soft">Одягніть годинник і не рухайте рукою до 40 секунд.</p>
+      <div class="row"><button class="main" id="mHr">Пульс</button><button class="main" id="mOx">Кисень SpO₂</button></div><p id="measure" role="status"></p></div>
+    <div><h2>Автоматичні вимірювання</h2>
+      <label class="sw" for="autoHr"><span>Пульс<small>Потрібен для графіка, витрачає батарею</small></span><input type="checkbox" id="autoHr"></label>
+      <label class="sw" for="autoOx"><span>Кисень SpO₂<small>Витрачає батарею</small></span><input type="checkbox" id="autoOx"></label></div>
+  </section>
+  <section data-card="watch">
+    <div><h2>Годинник</h2><div class="row"><button id="find">Знайти годинник</button><button id="time">Виставити час</button><button id="refresh">Оновити дані</button></div></div>
+  </section>
+  <section data-card="faces"><h2>Циферблати</h2><p class="soft" id="faceInfo"></p>
+    <div class="row"><button id="prevFace">Попередній</button><button id="nextFace" class="main">Наступний</button></div>
+    <ul class="faces" id="faces"></ul></section>
+  <section data-card="catalog"><h2>Додати циферблати</h2><p class="soft" id="catInfo">Безкоштовний каталог виробника для екрана 320×376. Потрібен інтернет; на сервер виробника передається лише модель плати.</p>
+    <div class="row"><button id="catOpen" class="main">Відкрити каталог</button></div>
+    <ul class="faces" id="catalog"></ul><div class="row" style="margin-top:16px"><button id="catMore" hidden>Показати ще</button></div></section>
+  <section data-card="log"><details><summary>Журнал обміну з годинником</summary><pre id="log"></pre></details></section>
+</main></div>
+<div id="tabPush" hidden>
+  <section id="pushNone" hidden><p>Сповіщення працюють лише в застосунку для Android.</p></section>
+  <div id="pushBody">
+  <section><h2>Месенджери на годиннику</h2>
+    <div class="note" id="accessBox"><p>Дозвольте застосунку читати сповіщення. Він бере лише вибрані нижче месенджери, нічого не зберігає й не надсилає в інтернет.</p>
+      <div class="row"><button class="main" id="askAccess">Надати доступ</button></div>
+      <p class="soft" style="margin:14px 0 8px">Якщо Android пише «Обмежене налаштування»: відкрийте «Про застосунок», натисніть ⋮ угорі, виберіть «Дозволити обмежені налаштування» і поверніться сюди.</p>
+      <div class="row"><button id="appInfo">Про застосунок</button></div></div>
+    <label class="sw" for="enabled"><span>Надсилати на годинник<small>Зв'язок лишається й після закриття застосунку</small></span><input type="checkbox" id="enabled"></label>
+    <div class="row" style="margin-top:10px"><button id="pushTest">Надіслати пробне</button><span id="pushInfo" class="soft" role="status" style="margin:0"></span></div></section>
+  <section><h2>Звідки</h2><div id="apps"></div></section>
+  <section><h2>Що показувати</h2>
+    <label class="sw" for="senderOnly"><span>Лише ім'я відправника<small>Без тексту повідомлення</small></span><input type="checkbox" id="senderOnly"></label>
+    <label class="sw" for="latin"><span>Транслітерація латиницею<small>Уміщує вдвічі більше тексту</small></span><input type="checkbox" id="latin"></label>
+    <label class="sw" for="asSms"><span>Усе як SMS<small>Увімкніть, якщо WhatsApp або Messenger не з'являються на годиннику</small></span><input type="checkbox" id="asSms"></label>
+    <p class="soft" id="pagesLabel">Довге повідомлення ділити щонайбільше на стільки сповіщень (одне вміщує 22 літери кирилицею):</p><div class="pick" id="pages" role="group" aria-labelledby="pagesLabel"></div></section>
+  <section><h2>Коли мовчати</h2>
+    <label class="sw" for="skipSilent"><span>Беззвучні чати й «Не турбувати»<small>Не надсилати те, що телефон показує без звуку</small></span><input type="checkbox" id="skipSilent"></label>
+    <label class="sw" for="screenOff"><span>Коли користуюся телефоном<small>Надсилати лише з вимкненим екраном</small></span><input type="checkbox" id="screenOff"></label>
+    <label class="sw" for="quiet"><span>Тихі години<small>Не надсилати в цей час</small></span><input type="checkbox" id="quiet"></label>
+    <div class="row" id="quietRow"><input type="time" id="quietFrom" aria-label="Початок тихих годин" required><span>до</span><input type="time" id="quietTo" aria-label="Кінець тихих годин" required></div></section>
+  </div>
+</div>
+<div id="tabLook" hidden>
+  <section><h2>Тема</h2><div class="pick" id="theme" role="group" aria-label="Тема"></div>
+    <h2>Колір</h2><div class="dots" id="hues" role="group" aria-label="Готові кольори"></div><input type="range" id="hue" min="0" max="359" aria-label="Відтінок"></section>
+  <section><h2>Розмір тексту</h2><div class="pick" id="size" role="group" aria-label="Розмір тексту"></div>
+    <h2><label for="title">Назва вгорі</label></h2><input type="text" id="title" maxlength="24" placeholder="Hello Plum"></section>
+  <section><h2>Розділи вкладки «Годинник»</h2><p class="soft">Приховайте зайві або змініть порядок.</p><ul class="order" id="order"></ul></section>
+  <section><h2>Поведінка</h2>
+    <label class="sw" for="auto"><span>Підключатися під час запуску<small>Не треба натискати «Підключити»</small></span><input type="checkbox" id="auto"></label>
+    <label class="sw" for="awake"><span>Не вимикати екран<small>Поки застосунок відкрито</small></span><input type="checkbox" id="awake"></label></section>
+  <section><button id="lookReset">Повернути початковий вигляд</button></section>
+</div>
+</div>
+<dialog id="timeDlg"><h2>Виставити час?</h2><p>Разом із часом годинник отримує мову. Після цього вона може стати англійською, а застосунок не зможе повернути попередню: змініть її в меню годинника.</p>
+<form method="dialog" class="row"><button value="no">Скасувати</button><button value="yes" class="main">Виставити час</button></form></dialog>
+<dialog id="delDlg"><h2>Видалити циферблат?</h2><p><b id="delName"></b> буде стерто з годинника назавжди. Повернути його можна буде лише з каталогу, якщо він там є.</p>
+<form method="dialog" class="row"><button value="no">Скасувати</button><button value="yes" class="main">Видалити назавжди</button></form></dialog>
+<script src="protocol.js"></script><script src="demo.js"></script><script src="settings.js"></script><script src="app.js"></script>
+</body>
+</html>

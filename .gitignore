@@ -1,0 +1,12 @@
+# Ключі підпису та секрети
+key/
+*.p12
+*.jks
+*.keystore
+password*.txt
+.env*
+# Результати збірки
+build/
+*.apk
+*.idsig
+*.zip
