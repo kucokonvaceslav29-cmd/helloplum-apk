@@ -69,11 +69,30 @@
   apply(); showLook();
 
   // --- Сповіщення
-  const FLAGS = ['enabled', 'senderOnly', 'latin', 'asSms', 'screenOff', 'skipSilent', 'quiet'];
-  let prefs = null;
+  const FLAGS = ['enabled', 'senderOnly', 'latin', 'icons', 'screenOff', 'dnd', 'quiet'];
+  const RESULTS = {
+    sent: 'Передано на годинник', waiting: 'Чекає, поки годинник підключиться', disabled: 'Не передано: вимкнено «Надсилати на годинник»',
+    paused: 'Не передано: ви натиснули «Від\'єднати»', off: 'Не передано: цей месенджер вимкнено нижче', screen: 'Не передано: екран телефона ввімкнено',
+    dnd: 'Не передано: режим «Не турбувати»', quiet: 'Не передано: тихі години', empty: 'Не передано: сповіщення без тексту', unknown: 'Не передано: цього застосунку немає в списку'
+  };
+  let prefs = null, asked = false, listening = false;
+  function showListening() {
+    $('listenInfo').textContent = !native.access() ? 'Спершу надайте доступ до сповіщень.' : !listening ? 'Android ще не запустив службу сповіщень. Зачекайте кілька секунд; якщо не допоможе, вимкніть і знову ввімкніть доступ.'
+      : !prefs.enabled ? 'Служба працює, але «Надсилати на годинник» вимкнено.' : 'Служба працює. Тут видно, що надійшло від месенджерів. Тексти не зберігаються.';
+  }
+  function showJournal(rows) {
+    $('journal').replaceChildren(...rows.map(r => {
+      const [time, app, result] = r.split('|'), li = document.createElement('li'), small = document.createElement('small');
+      small.textContent = RESULTS[result] || `Помилка: ${result}`; li.append(`${time} ${app}`, small); return li;
+    }));
+  }
   const info = t => { $('pushInfo').textContent = t; };
-  function savePrefs() { if (!native.savePrefs(JSON.stringify(prefs))) info('Не вдалося зберегти налаштування.'); }
+  function savePrefs() { if (!native.savePrefs(JSON.stringify(prefs))) info('Не вдалося зберегти налаштування.'); showListening(); }
   function showAccess(ok) {
+    // Доступ просили саме заради пересилання, тож після згоди вмикаємо його одразу.
+    if (ok && asked && !prefs.enabled) { prefs.enabled = true; savePrefs(); }
+    if (ok) asked = false;
+    showListening();
     $('accessBox').hidden = ok; $('enabled').disabled = !ok; $('enabled').checked = ok && prefs.enabled; $('pushTest').disabled = !ok;
   }
   if (native) {
@@ -91,7 +110,7 @@
       box.onchange = () => { prefs.off = prefs.off.filter(x => x !== a.id); if (!box.checked) prefs.off.push(a.id); savePrefs(); };
       l.append(a.name, box); return l;
     }));
-    $('askAccess').onclick = () => native.askAccess(); $('appInfo').onclick = () => native.appInfo();
+    $('askAccess').onclick = () => { asked = true; native.askAccess(); }; $('appInfo').onclick = () => native.appInfo();
     $('pushTest').onclick = () => native.test();
     showAccess(native.access());
   } else { $('pushBody').hidden = true; $('pushNone').hidden = false; }
@@ -102,6 +121,8 @@
     onLine(kind, rest) {
       if (kind === 'NIGHT') { night = rest === 'true'; apply(); }
       else if (kind === 'ACCESS') showAccess(rest === 'true');
+      else if (kind === 'LISTEN') { listening = rest === 'true'; showListening(); }
+      else if (kind === 'JOURNAL') showJournal(JSON.parse(rest));
       else if (kind === 'TEST') info(rest === 'true' ? 'Надіслано. Гляньте на годинник.' : 'Спершу підключіть годинник.');
       else return false;
       return true;

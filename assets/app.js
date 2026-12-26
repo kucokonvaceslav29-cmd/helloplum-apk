@@ -281,7 +281,7 @@
   $('time').onclick = () => { $('timeDlg').returnValue = 'no'; $('timeDlg').showModal(); };
   $('timeDlg').onclose = () => { if ($('timeDlg').returnValue === 'yes') act('Виставляю час…', async () => { await client.request([...P.timePacket(new Date()).slice(0, 15)]); return 'Час виставлено.'; }); };
   if (native) {
-    window.plumEvent = onLine;
+    window.plumEvent = onLine; native.sync();
     if (native.ready() || (plumSettings.look.auto && native.permitted())) $('connect').click();
   }
 }

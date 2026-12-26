@@ -10,9 +10,12 @@ import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.function.Consumer;
+import org.json.JSONArray;
 
 /**
  * Єдиний на процес власник зв'язку: ним користуються і вікно, і служба сповіщень.
@@ -36,7 +39,8 @@ final class Hub {
     private final ArrayDeque<Item> queue = new ArrayDeque<>();
     private final Runnable pump = this::pump, reconnect = this::reconnect;
     private Consumer<String> ui;
-    private boolean listening;
+    private Object listener;
+    private final ArrayDeque<String> journal = new ArrayDeque<>();
     private long nextPush;
     private int misses;
 
@@ -51,7 +55,8 @@ final class Hub {
         }, new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED), Context.RECEIVER_NOT_EXPORTED);
     }
 
-    boolean active() { return listening && prefs.enabled() && !prefs.paused(); }
+    boolean listening() { return listener != null; }
+    boolean active() { return listening() && prefs.enabled() && !prefs.paused(); }
     boolean ready() { return link.ready(); }
     boolean write(String line) { return link.write(line); }
 
@@ -76,7 +81,19 @@ final class Hub {
         link.close();
     }
 
-    void listening(boolean on) { listening = on; refresh(); }
+    /** Система може створити нову службу раніше, ніж знищить стару, тому запізніле «відключено» від старої ігноруємо. */
+    void listen(Object service) { if (listener != service) { listener = service; changed(); } }
+    void unlisten(Object service) { if (listener == service) { listener = null; changed(); } }
+    private void changed() { refresh(); say("LISTEN " + listening()); }
+
+    /** Журнал для вкладки «Сповіщення»: час, застосунок і результат, без тексту повідомлень. Живе лише в пам'яті. */
+    void note(String app, String result) {
+        journal.addFirst(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "|" + app + "|" + result);
+        while (journal.size() > 30) journal.removeLast();
+        say("JOURNAL " + journal());
+    }
+    String journal() { return new JSONArray(journal).toString(); }
+
     void refresh() {
         if (active()) {
             if (link.ready()) enablePush(); else later(500);
@@ -120,11 +137,12 @@ final class Hub {
         who = Push.clean(who);
         String body = Push.clean(text);
         if (body.isEmpty() && !text.isBlank()) body = "(емодзі)";
-        boolean own = app.type() != Messengers.SMS && !prefs.asSms();
+        boolean own = app.type() != Messengers.SMS && prefs.icons();
         String line = who;
         if (!prefs.senderOnly() && !body.isEmpty()) line = who.isEmpty() ? body : who + ": " + body;
         if (!own && !app.tag().equals("SMS")) line = app.tag() + " " + line;
         push(own ? app.type() : Messengers.SMS, line);
+        note(app.name(), link.ready() ? "sent" : "waiting");
     }
     boolean test() {
         if (!link.ready()) return false;

@@ -16,9 +16,10 @@ final class Prefs {
     boolean enabled() { return store.getBoolean("enabled", false); }
     boolean senderOnly() { return store.getBoolean("senderOnly", false); }
     boolean latin() { return store.getBoolean("latin", false); }
-    boolean asSms() { return store.getBoolean("asSms", false); }
+    /** Власні типи WhatsApp тощо; без цього все йде як SMS, що годинник показує надійно. */
+    boolean icons() { return store.getBoolean("icons", false); }
     boolean screenOff() { return store.getBoolean("screenOff", false); }
-    boolean skipSilent() { return store.getBoolean("skipSilent", true); }
+    boolean dnd() { return store.getBoolean("dnd", false); }
     boolean quiet() { return store.getBoolean("quiet", false); }
     int quietFrom() { return store.getInt("quietFrom", 22 * 60); }
     int quietTo() { return store.getInt("quietTo", 7 * 60); }
@@ -37,8 +38,8 @@ final class Prefs {
 
     String json() {
         try {
-            return new JSONObject().put("enabled", enabled()).put("senderOnly", senderOnly()).put("latin", latin()).put("asSms", asSms())
-                .put("screenOff", screenOff()).put("skipSilent", skipSilent()).put("quiet", quiet())
+            return new JSONObject().put("enabled", enabled()).put("senderOnly", senderOnly()).put("latin", latin()).put("icons", icons())
+                .put("screenOff", screenOff()).put("dnd", dnd()).put("quiet", quiet())
                 .put("quietFrom", quietFrom()).put("quietTo", quietTo()).put("pages", pages()).put("off", new JSONArray(off())).toString();
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
@@ -46,7 +47,7 @@ final class Prefs {
     void save(String json) throws JSONException {
         JSONObject o = new JSONObject(json);
         SharedPreferences.Editor e = store.edit();
-        for (String k : new String[] {"enabled", "senderOnly", "latin", "asSms", "screenOff", "skipSilent", "quiet"}) e.putBoolean(k, o.getBoolean(k));
+        for (String k : new String[] {"enabled", "senderOnly", "latin", "icons", "screenOff", "dnd", "quiet"}) e.putBoolean(k, o.getBoolean(k));
         e.putInt("quietFrom", Math.floorMod(o.getInt("quietFrom"), 1440));
         e.putInt("quietTo", Math.floorMod(o.getInt("quietTo"), 1440));
         e.putInt("pages", Math.max(1, Math.min(4, o.getInt("pages"))));

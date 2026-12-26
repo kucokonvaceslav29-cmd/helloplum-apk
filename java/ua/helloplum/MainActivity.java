@@ -76,7 +76,10 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (access() && hub.prefs.enabled() && !hub.active()) NotificationListenerService.requestRebind(listener());
+        if (access() && !hub.listening()) {
+            NotificationListenerService.requestRebind(listener());
+            web.postDelayed(this::restartListener, 4000);
+        }
         emit("ACCESS " + access());
     }
     @Override
@@ -93,6 +96,13 @@ public final class MainActivity extends Activity {
 
     private void emit(String line) {
         if (!isDestroyed()) web.evaluateJavascript("window.plumEvent&&plumEvent(" + JSONObject.quote(line) + ")", null);
+    }
+    /** Деякі прошивки не запускають служби після надання доступу чи оновлення; перемикання компонента змушує систему під'єднати її. */
+    private void restartListener() {
+        if (isDestroyed() || !access() || hub.listening()) return;
+        PackageManager pm = getPackageManager();
+        pm.setComponentEnabledSetting(listener(), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+        pm.setComponentEnabledSetting(listener(), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
     }
     private ComponentName listener() { return new ComponentName(this, NotifyService.class); }
     private boolean access() { return getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(listener()); }
@@ -131,6 +141,9 @@ public final class MainActivity extends Activity {
             return out.toString();
         }
         @JavascriptInterface public boolean access() { return MainActivity.this.access(); }
+        @JavascriptInterface public void sync() {
+            runOnUiThread(() -> { emit("LISTEN " + hub.listening()); emit("JOURNAL " + hub.journal()); });
+        }
         @JavascriptInterface public void askAccess() {
             runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener().flattenToString())));

@@ -74,6 +74,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 .order li{display:flex;gap:8px;align-items:center;min-height:56px}
 .order label{flex:1;display:flex;gap:14px;align-items:center;min-height:44px}
 .order button{width:44px;padding:0}
+.journal{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:320px;overflow:auto}.journal small{display:block;color:var(--soft);font-size:.875rem;overflow-wrap:anywhere}
 .note{background:var(--fill);border-radius:14px;padding:16px;margin-bottom:16px}.note p{margin:0 0 12px}
 input[type=time]{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--fill);color:var(--ink)}
 dialog{border:0;border-radius:16px;padding:24px;max-width:440px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#170a14aa}
@@ -127,14 +128,15 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
       <div class="row"><button id="appInfo">Про застосунок</button></div></div>
     <label class="sw" for="enabled"><span>Надсилати на годинник<small>Зв'язок лишається й після закриття застосунку</small></span><input type="checkbox" id="enabled"></label>
     <div class="row" style="margin-top:10px"><button id="pushTest">Надіслати пробне</button><span id="pushInfo" class="soft" role="status" style="margin:0"></span></div></section>
+  <section><h2>Останні сповіщення</h2><p class="soft" id="listenInfo" role="status"></p><ul class="journal" id="journal"></ul></section>
   <section><h2>Звідки</h2><div id="apps"></div></section>
   <section><h2>Що показувати</h2>
     <label class="sw" for="senderOnly"><span>Лише ім'я відправника<small>Без тексту повідомлення</small></span><input type="checkbox" id="senderOnly"></label>
     <label class="sw" for="latin"><span>Транслітерація латиницею<small>Уміщує вдвічі більше тексту</small></span><input type="checkbox" id="latin"></label>
-    <label class="sw" for="asSms"><span>Усе як SMS<small>Увімкніть, якщо WhatsApp або Messenger не з'являються на годиннику</small></span><input type="checkbox" id="asSms"></label>
+    <label class="sw" for="icons"><span>Власні значки<small>Для WhatsApp, Messenger, LINE, WeChat і X. Вимкніть, якщо вони не з'являються на годиннику</small></span><input type="checkbox" id="icons"></label>
     <p class="soft" id="pagesLabel">Довге повідомлення ділити щонайбільше на стільки сповіщень (одне вміщує 22 літери кирилицею):</p><div class="pick" id="pages" role="group" aria-labelledby="pagesLabel"></div></section>
   <section><h2>Коли мовчати</h2>
-    <label class="sw" for="skipSilent"><span>Беззвучні чати й «Не турбувати»<small>Не надсилати те, що телефон показує без звуку</small></span><input type="checkbox" id="skipSilent"></label>
+    <label class="sw" for="dnd"><span>Режим «Не турбувати»<small>Не надсилати, поки його ввімкнено на телефоні</small></span><input type="checkbox" id="dnd"></label>
     <label class="sw" for="screenOff"><span>Коли користуюся телефоном<small>Надсилати лише з вимкненим екраном</small></span><input type="checkbox" id="screenOff"></label>
     <label class="sw" for="quiet"><span>Тихі години<small>Не надсилати в цей час</small></span><input type="checkbox" id="quiet"></label>
     <div class="row" id="quietRow"><input type="time" id="quietFrom" aria-label="Початок тихих годин" required><span>до</span><input type="time" id="quietTo" aria-label="Кінець тихих годин" required></div></section>
