@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="ua.helloplum" android:versionCode="3" android:versionName="2.1">
+    package="ua.helloplum" android:versionCode="4" android:versionName="2.2">
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="36"/>
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="true"/>
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Щоб телефон не заснув за ті секунди, поки передає сповіщення. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <!-- Лише щоб показати, які з відомих месенджерів установлено (див. Messengers.java). -->
     <queries>
         <package android:name="org.telegram.messenger"/>

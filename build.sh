@@ -12,5 +12,5 @@ aapt2 compile --dir res -o build/res.zip
 aapt2 link --manifest AndroidManifest.xml -A assets -I "${RES_JAR:-$ANDROID_JAR}" -o build/raw.apk build/res.zip
 (cd build/dex && zip -q ../raw.apk classes.dex)
 zipalign -f 4 build/raw.apk build/aligned.apk
-apksigner sign --ks "${KEYSTORE:-key/plum.p12}" --ks-key-alias plum --ks-pass env:KEY_PASS --out HelloPlum-2.1.apk build/aligned.apk
-apksigner verify --verbose HelloPlum-2.1.apk | head -5
+apksigner sign --ks "${KEYSTORE:-key/plum.p12}" --ks-key-alias plum --ks-pass env:KEY_PASS --out HelloPlum-2.2.apk build/aligned.apk
+apksigner verify --verbose HelloPlum-2.2.apk | head -5

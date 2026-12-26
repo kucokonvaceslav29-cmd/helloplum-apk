@@ -9,6 +9,8 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -36,6 +38,7 @@ import org.json.JSONObject;
 public final class MainActivity extends Activity {
     private static final String HOST = "plum.local", HOME = "https://plum.local/index.html";
     private static final String[] PERMISSIONS = {Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT};
+    private static final int PICK_SOUND = 2;
     private final Consumer<String> screen = this::emit;
     private Catalog catalog;
     private Hub hub;
@@ -73,6 +76,31 @@ public final class MainActivity extends Activity {
         web.loadUrl(HOME);
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        hub.visible(true);
+        emit("WAKE");
+    }
+    @Override
+    protected void onStop() {
+        hub.visible(false);
+        super.onStop();
+    }
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != PICK_SOUND || result != RESULT_OK || data == null) return;
+        Uri u = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri.class);
+        hub.prefs.soundUri(u == null || RingtoneManager.isDefault(u) ? "" : u.toString());
+        emit("SOUND " + soundName());
+    }
+    private String soundName() {
+        String s = hub.prefs.soundUri();
+        if (s.isEmpty()) return "Звук сповіщень телефона";
+        Ringtone r = RingtoneManager.getRingtone(this, Uri.parse(s));
+        return r == null ? "Звук сповіщень телефона" : r.getTitle(this);
+    }
     @Override
     protected void onResume() {
         super.onResume();
@@ -141,6 +169,16 @@ public final class MainActivity extends Activity {
             return out.toString();
         }
         @JavascriptInterface public boolean access() { return MainActivity.this.access(); }
+        @JavascriptInterface public String soundName() { return MainActivity.this.soundName(); }
+        @JavascriptInterface public void pickSound() {
+            String s = hub.prefs.soundUri();
+            Uri base = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            runOnUiThread(() -> startActivityForResult(new Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, base)
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, s.isEmpty() ? base : Uri.parse(s)), PICK_SOUND));
+        }
         @JavascriptInterface public void sync() {
             runOnUiThread(() -> { emit("LISTEN " + hub.listening()); emit("JOURNAL " + hub.journal()); });
         }

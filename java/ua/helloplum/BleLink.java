@@ -52,17 +52,18 @@ final class BleLink {
     private ScanCallback scan;
     private volatile boolean ready;
     private volatile long lastBulk = -10_000;
-    private boolean sending, quiet;
+    private boolean sending, quiet, auto;
+    private int usedType = -1;
     private int session, attempts, chunk;
     private String firmware = "";
 
     BleLink(Context context, Consumer<String> say) { this.context = context; this.say = say; }
 
     boolean ready() { return ready; }
-    boolean busy() { return scan != null || gatt != null || attempts > 0; }
+    boolean busy() { return ready || scan != null || gatt != null || attempts > 0; }
     long lastBulk() { return lastBulk; }
     String address() { return device.getAddress(); }
-    int addressType() { return Build.VERSION.SDK_INT >= 35 ? device.getAddressType() : -1; }
+    int addressType() { return Build.VERSION.SDK_INT >= 35 ? device.getAddressType() : usedType; }
     String readyLine() { String n = device.getName(); return "READY " + (n == null ? "C_Hello plum" : n) + "|" + firmware; }
 
     private BluetoothManager prepare() {
@@ -74,7 +75,8 @@ final class BleLink {
 
     void open() {
         BluetoothManager m = prepare();
-        quiet = false;
+        quiet = auto = false;
+        usedType = -1;
         if (m == null) { fail("radio"); return; }
         say.accept("STATE scan");
         for (BluetoothDevice d : m.getConnectedDevices(BluetoothProfile.GATT)) if (isWatch(d.getName())) { connect(d); return; }
@@ -92,10 +94,15 @@ final class BleLink {
         main.postDelayed(() -> { if (id == session && scan != null) fail("notfound"); }, 75_000);
     }
 
-    /** Чекає на відомий годинник без сканування: система з'єднає, щойно він опиниться поруч. */
-    void openQuiet(String address, int type) {
+    /**
+     * Підключається до відомого годинника без сканування. wait = false — швидка спроба до 15 секунд;
+     * wait = true — система сама з'єднає, щойно годинник опиниться поруч: повільніше, зате ощадно.
+     */
+    void openQuiet(String address, int type, boolean wait) {
         if (prepare() == null) return; // увімкнення Bluetooth розбудить Hub
         quiet = true;
+        auto = wait;
+        usedType = type;
         connect(type == BluetoothDevice.ADDRESS_TYPE_PUBLIC || type == BluetoothDevice.ADDRESS_TYPE_RANDOM
             ? adapter.getRemoteLeDevice(address, type) : adapter.getRemoteDevice(address));
     }
@@ -112,9 +119,9 @@ final class BleLink {
         device = d;
         int id = session, n = ++attempts;
         if (n == 1 && !quiet) say.accept("STATE connect");
-        gatt = d.connectGatt(context, quiet, callback, BluetoothDevice.TRANSPORT_LE);
+        gatt = d.connectGatt(context, auto, callback, BluetoothDevice.TRANSPORT_LE);
         if (gatt == null) { retry(); return; }
-        if (!quiet) watchdog(id, n);
+        if (!auto) watchdog(id, n);
     }
     private void watchdog(int id, int n) {
         main.postDelayed(() -> { if (id == session && n == attempts && !ready) retry(); }, 15_000);
@@ -186,7 +193,7 @@ final class BleLink {
             on(g, () -> {
                 if (state == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                     chunk = 20;
-                    if (quiet) watchdog(session, attempts);
+                    if (auto) watchdog(session, attempts);
                     if (!g.requestMtu(247)) g.discoverServices();
                 } else if (state == BluetoothProfile.STATE_DISCONNECTED) {
                     if (ready) fail("lost"); else retry();

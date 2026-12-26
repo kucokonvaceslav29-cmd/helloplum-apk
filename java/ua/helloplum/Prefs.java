@@ -26,7 +26,15 @@ final class Prefs {
     int pages() { return store.getInt("pages", 2); }
     Set<String> off() { return store.getStringSet("off", Set.of()); }
 
-    boolean paused() { return store.getBoolean("paused", false); }
+    /** Підключатися лише на час передачі сповіщення. */
+    boolean economy() { return store.getBoolean("economy", true); }
+    boolean sound() { return store.getBoolean("sound", true); }
+    /** Порожньо — звук сповіщень телефона. */
+    String soundUri() { return store.getString("soundUri", ""); }
+    void soundUri(String uri) { store.edit().putString("soundUri", uri).apply(); }
+
+    /** «Від'єднати» зупиняє сповіщення лише за постійного зв'язку: в економному режимі розрив — звичайний стан. */
+    boolean paused() { return !economy() && store.getBoolean("paused", false); }
     void paused(boolean on) { store.edit().putBoolean("paused", on).apply(); }
     String address() { return store.getString("address", null); }
     int addressType() { return store.getInt("addressType", -1); }
@@ -40,14 +48,14 @@ final class Prefs {
         try {
             return new JSONObject().put("enabled", enabled()).put("senderOnly", senderOnly()).put("latin", latin()).put("icons", icons())
                 .put("screenOff", screenOff()).put("dnd", dnd()).put("quiet", quiet())
-                .put("quietFrom", quietFrom()).put("quietTo", quietTo()).put("pages", pages()).put("off", new JSONArray(off())).toString();
+                .put("economy", economy()).put("sound", sound()).put("quietFrom", quietFrom()).put("quietTo", quietTo()).put("pages", pages()).put("off", new JSONArray(off())).toString();
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
     void save(String json) throws JSONException {
         JSONObject o = new JSONObject(json);
         SharedPreferences.Editor e = store.edit();
-        for (String k : new String[] {"enabled", "senderOnly", "latin", "icons", "screenOff", "dnd", "quiet"}) e.putBoolean(k, o.getBoolean(k));
+        for (String k : new String[] {"enabled", "senderOnly", "latin", "icons", "screenOff", "dnd", "quiet", "economy", "sound"}) e.putBoolean(k, o.getBoolean(k));
         e.putInt("quietFrom", Math.floorMod(o.getInt("quietFrom"), 1440));
         e.putInt("quietTo", Math.floorMod(o.getInt("quietTo"), 1440));
         e.putInt("pages", Math.max(1, Math.min(4, o.getInt("pages"))));

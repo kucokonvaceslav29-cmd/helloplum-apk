@@ -69,11 +69,11 @@
   apply(); showLook();
 
   // --- Сповіщення
-  const FLAGS = ['enabled', 'senderOnly', 'latin', 'icons', 'screenOff', 'dnd', 'quiet'];
+  const FLAGS = ['enabled', 'senderOnly', 'latin', 'icons', 'screenOff', 'dnd', 'quiet', 'economy', 'sound'];
   const RESULTS = {
     sent: 'Передано на годинник', waiting: 'Чекає, поки годинник підключиться', disabled: 'Не передано: вимкнено «Надсилати на годинник»',
     paused: 'Не передано: ви натиснули «Від\'єднати»', off: 'Не передано: цей месенджер вимкнено нижче', screen: 'Не передано: екран телефона ввімкнено',
-    dnd: 'Не передано: режим «Не турбувати»', quiet: 'Не передано: тихі години', empty: 'Не передано: сповіщення без тексту', unknown: 'Не передано: цього застосунку немає в списку'
+    dnd: 'Не передано: режим «Не турбувати»', quiet: 'Не передано: тихі години', expired: 'Не передано: годинник не знайдено поруч', closed: 'Не передано: ви натиснули «Від\'єднати»', empty: 'Не передано: сповіщення без тексту', unknown: 'Не передано: цього застосунку немає в списку'
   };
   let prefs = null, asked = false, listening = false;
   function showListening() {
@@ -97,8 +97,9 @@
   }
   if (native) {
     prefs = JSON.parse(native.prefs());
-    for (const k of FLAGS) { $(k).checked = prefs[k]; $(k).onchange = () => { prefs[k] = $(k).checked; $('quietRow').hidden = !prefs.quiet; savePrefs(); }; }
-    $('quietRow').hidden = !prefs.quiet;
+    for (const k of FLAGS) { $(k).checked = prefs[k]; $(k).onchange = () => { prefs[k] = $(k).checked; $('quietRow').hidden = !prefs.quiet; $('soundRow').hidden = !prefs.sound; savePrefs(); }; }
+    $('quietRow').hidden = !prefs.quiet; $('soundRow').hidden = !prefs.sound;
+    $('soundName').textContent = native.soundName(); $('pickSound').onclick = () => native.pickSound();
     const hhmm = m => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     for (const k of ['quietFrom', 'quietTo']) { $(k).value = hhmm(prefs[k]); $(k).onchange = () => { const [h, m] = $(k).value.split(':'); if (m === undefined) { $(k).value = hhmm(prefs[k]); return; } prefs[k] = h * 60 + +m; savePrefs(); }; }
     pick('pages', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => prefs.pages, v => { prefs.pages = v; savePrefs(); });
@@ -123,6 +124,7 @@
       else if (kind === 'ACCESS') showAccess(rest === 'true');
       else if (kind === 'LISTEN') { listening = rest === 'true'; showListening(); }
       else if (kind === 'JOURNAL') showJournal(JSON.parse(rest));
+      else if (kind === 'SOUND') $('soundName').textContent = rest;
       else if (kind === 'TEST') info(rest === 'true' ? 'Надіслано. Гляньте на годинник.' : 'Спершу підключіть годинник.');
       else return false;
       return true;

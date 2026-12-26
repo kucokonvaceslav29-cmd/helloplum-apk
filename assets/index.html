@@ -126,7 +126,10 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
       <div class="row"><button class="main" id="askAccess">Надати доступ</button></div>
       <p class="soft" style="margin:14px 0 8px">Якщо Android пише «Обмежене налаштування»: відкрийте «Про застосунок», натисніть ⋮ угорі, виберіть «Дозволити обмежені налаштування» і поверніться сюди.</p>
       <div class="row"><button id="appInfo">Про застосунок</button></div></div>
-    <label class="sw" for="enabled"><span>Надсилати на годинник<small>Зв'язок лишається й після закриття застосунку</small></span><input type="checkbox" id="enabled"></label>
+    <label class="sw" for="enabled"><span>Надсилати на годинник<small>Працює й після закриття застосунку</small></span><input type="checkbox" id="enabled"></label>
+    <label class="sw" for="economy"><span>Берегти батарею<small>Підключатися лише тоді, коли є повідомлення, і одразу від'єднуватися. Воно може прийти на кілька секунд пізніше</small></span><input type="checkbox" id="economy"></label>
+    <label class="sw" for="sound"><span>Звук на телефоні<small>Коли повідомлення надсилається на годинник</small></span><input type="checkbox" id="sound"></label>
+    <div class="row" id="soundRow"><button id="pickSound">Вибрати звук</button><span id="soundName" class="soft" style="margin:0"></span></div>
     <div class="row" style="margin-top:10px"><button id="pushTest">Надіслати пробне</button><span id="pushInfo" class="soft" role="status" style="margin:0"></span></div></section>
   <section><h2>Останні сповіщення</h2><p class="soft" id="listenInfo" role="status"></p><ul class="journal" id="journal"></ul></section>
   <section><h2>Звідки</h2><div id="apps"></div></section>

@@ -232,10 +232,11 @@
     FAILS.notfound = "Годинник не знайдено. Відкрийте DeeFit Pro й від'єднайте його там або закрийте DeeFit Pro, увімкніть екран годинника й повторіть.";
     FAILS.connect = "Годинник видно, але з'єднатися не вдалося. Закрийте DeeFit Pro й повторіть.";
     FAILS.radio = 'Bluetooth вимкнено. Увімкніть його й повторіть.';
+    FAILS.idle = 'Годинник від\'єднано, щоб берегти батарею.';
     FAILS.perm = 'Без дозволу «Пристрої поблизу» підключитися не можна. Надайте його в налаштуваннях застосунку.';
     status('Натисніть «Підключити» і дозвольте доступ до пристроїв поблизу.');
   }
-  let source = null;
+  let source = null, idle = false;
   const closeSource = () => { if (source) source.close(); source = null; };
   async function bridgeWrite(p) {
     const line = (p[0] === 0xbc ? 'B' : '') + [...p].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -243,11 +244,13 @@
     const r = await fetch('/ble/write', { method: 'POST', body: line });
     if (!r.ok) throw new Error(FAILS.lost);
   }
-  function fail(code) { source = native ? null : (closeSource(), null); stop(FAILS[code] || FAILS.lost, true); }
+  function fail(code) { source = native ? null : (closeSource(), null); idle = code === 'idle'; stop(FAILS[code] || FAILS.lost, !idle); }
   const nativeSource = { close: () => native.close() };
   function onLine(line) {
     const [, kind, rest] = line.match(/^(\S+) ?(.*)$/);
     if (window.plumSettings && plumSettings.onLine(kind, rest)) return;
+    // Вікно знову на екрані: повертаємо зв'язок, який розірвали заради батареї.
+    if (kind === 'WAKE') { if ((idle || native.ready()) && !source && !client && native.permitted()) $('connect').click(); return; }
     // Зв'язок відновився у фоні, поки сторінка була відкрита.
     if (native && kind === 'READY' && !source && !client) source = nativeSource;
     if (!source) return;
@@ -258,6 +261,7 @@
     else if (kind === 'FAIL') fail(rest);
   }
   $('connect').onclick = () => {
+    idle = false;
     if (client || source) { closeSource(); stop("Годинник від'єднано."); return; }
     $('connect').textContent = 'Скасувати'; $('demo').hidden = true; status(STATES.scan);
     if (native) { source = nativeSource; native.open(); return; }
